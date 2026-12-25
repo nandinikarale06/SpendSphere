@@ -14,7 +14,7 @@ A futuristic, **Midnight Aurora** fintech web application built with **React 19,
 [![License: MIT](https://img.shields.io/badge/License-MIT-34D399?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
 **🔗 Repository:** [github.com/nandinikarale06/SpendSphere](https://github.com/nandinikarale06/SpendSphere)  
-**🌐 Live Website:** _Pending Vercel deployment — connect this repo on Vercel to publish your live URL_
+**🌐 Live Website:** [spend-sphere-three.vercel.app](https://spend-sphere-three.vercel.app)
 
 </div>
 
