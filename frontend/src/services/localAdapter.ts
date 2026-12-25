@@ -199,7 +199,7 @@ export const localAdapter = {
 
   getCurrentUser(): User | null {
     initDemoUser();
-    const uid = localStorage.getItem(K.currentUser);
+    const uid = load<string | null>(K.currentUser, null);
     if (!uid) return null;
     const users = load<User[]>(K.users, []);
     return users.find(u => u.id === uid) || null;
