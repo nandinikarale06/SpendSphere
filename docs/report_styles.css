@@ -1,0 +1,347 @@
+/* SpendSphere Report Stylesheet: Midnight Aurora Palette & Print Optimization */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  --primary-violet: #7C5CFF;
+  --primary-bright: #8B5CF6;
+  --secondary-cyan: #22D3EE;
+  --electric-blue: #38BDF8;
+  --accent-pink: #F472B6;
+  --mint-green: #34D399;
+  --amber-warn: #FBBF24;
+  --coral-danger: #FB7185;
+  --bg-cosmic: #070B18;
+  --surface-navy: #0D1530;
+  --card-dark: #101B36;
+  --border-subtle: rgba(124, 92, 255, 0.25);
+  --text-primary: #1E293B;
+  --text-muted: #64748B;
+  --text-white: #F1F5F9;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 18mm 16mm 20mm 16mm;
+  @bottom-right {
+    content: "Page " counter(page);
+    font-family: 'Inter', sans-serif;
+    font-size: 8.5pt;
+    color: #94A3B8;
+  }
+  @top-left {
+    content: "SpendSphere — Project Technical Documentation";
+    font-family: 'Inter', sans-serif;
+    font-size: 8pt;
+    color: #94A3B8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  color: #1E293B;
+  line-height: 1.6;
+  font-size: 10pt;
+  margin: 0;
+  padding: 0;
+  background-color: #FFFFFF;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Space Grotesk', sans-serif;
+  color: #0F172A;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+  page-break-after: avoid;
+}
+
+h1 {
+  font-size: 20pt;
+  color: #7C5CFF;
+  border-bottom: 2px solid #22D3EE;
+  padding-bottom: 6px;
+  margin-top: 0;
+}
+
+h2 {
+  font-size: 14pt;
+  color: #0F172A;
+  border-left: 4px solid #7C5CFF;
+  padding-left: 10px;
+}
+
+h3 {
+  font-size: 11.5pt;
+  color: #1E293B;
+}
+
+p {
+  margin: 0.6em 0;
+  text-align: justify;
+}
+
+code, pre {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Page Break Controls */
+.page-break {
+  page-break-before: always;
+}
+
+.no-break {
+  page-break-inside: avoid;
+}
+
+/* Cover Page */
+.cover-page {
+  height: 270mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #070B18 0%, #0B1330 50%, #101B36 100%);
+  color: #F1F5F9;
+  padding: 30mm 20mm;
+  border-radius: 12px;
+  page-break-after: always;
+  box-shadow: 0 0 40px rgba(0,0,0,0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.cover-glow-1 {
+  position: absolute;
+  top: -50px;
+  left: -50px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(124, 92, 255, 0.4) 0%, transparent 70%);
+  filter: blur(50px);
+}
+
+.cover-glow-2 {
+  position: absolute;
+  bottom: -50px;
+  right: -50px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.35) 0%, transparent 70%);
+  filter: blur(50px);
+}
+
+.cover-title {
+  font-size: 34pt;
+  font-weight: 800;
+  background: linear-gradient(135deg, #FFFFFF 0%, #22D3EE 60%, #7C5CFF 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+
+.cover-subtitle {
+  font-size: 15pt;
+  color: #94A3B8;
+  font-weight: 500;
+  line-height: 1.4;
+  margin-bottom: 24px;
+}
+
+.meta-box {
+  background: rgba(16, 27, 54, 0.85);
+  border: 1px solid rgba(124, 92, 255, 0.4);
+  border-radius: 12px;
+  padding: 20px 24px;
+  backdrop-filter: blur(10px);
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.meta-item strong {
+  display: block;
+  font-size: 9pt;
+  color: #22D3EE;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.meta-item span {
+  font-size: 11pt;
+  color: #FFFFFF;
+}
+
+/* Callout Boxes */
+.callout {
+  padding: 12px 16px;
+  margin: 14px 0;
+  border-radius: 8px;
+  page-break-inside: avoid;
+  font-size: 9.5pt;
+}
+
+.callout-tip {
+  background: #F0FDF4;
+  border-left: 4px solid #34D399;
+  color: #065F46;
+}
+
+.callout-warn {
+  background: #FFFBEB;
+  border-left: 4px solid #FBBF24;
+  color: #92400E;
+}
+
+.callout-info {
+  background: #F5F3FF;
+  border-left: 4px solid #7C5CFF;
+  color: #4C1D95;
+}
+
+.callout-example {
+  background: #EFF6FF;
+  border-left: 4px solid #38BDF8;
+  color: #1E40AF;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 9pt;
+  page-break-inside: avoid;
+}
+
+th {
+  background: #0F172A;
+  color: #FFFFFF;
+  text-align: left;
+  padding: 8px 12px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 9pt;
+  border-top: 1px solid #1E293B;
+  border-bottom: 1px solid #1E293B;
+}
+
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #E2E8F0;
+  color: #334155;
+  vertical-align: top;
+}
+
+tr:nth-child(even) td {
+  background: #F8FAFC;
+}
+
+/* Images & Captions */
+.figure-container {
+  margin: 16px 0;
+  text-align: center;
+  page-break-inside: avoid;
+}
+
+.screenshot-frame {
+  border-radius: 10px;
+  border: 1px solid #CBD5E1;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  max-width: 95%;
+  height: auto;
+  display: inline-block;
+}
+
+.figure-caption {
+  font-size: 8.5pt;
+  color: #64748B;
+  margin-top: 6px;
+  font-style: italic;
+}
+
+/* Chapter Mini Template Blocks */
+.feature-box {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 7.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-working {
+  background: #DCFCE7;
+  color: #15803D;
+  border: 1px solid #86EFAC;
+}
+
+.badge-planned {
+  background: #FEF3C7;
+  color: #B45309;
+  border: 1px solid #FDE68A;
+}
+
+.badge-aws {
+  background: #EDE9FE;
+  color: #6D28D9;
+  border: 1px solid #DDD6FE;
+}
+
+/* TOC Styling */
+.toc-list {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+
+.toc-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px dotted #CBD5E1;
+  font-size: 9.5pt;
+}
+
+.toc-item a {
+  text-decoration: none;
+  color: #0F172A;
+  font-weight: 500;
+}
+
+.toc-item a:hover {
+  color: #7C5CFF;
+}
+
+.toc-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  color: #7C5CFF;
+  margin-right: 8px;
+}
+
+.toc-page {
+  font-family: 'JetBrains Mono', monospace;
+  color: #64748B;
+  font-weight: 600;
+}

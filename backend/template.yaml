@@ -1,0 +1,429 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: SpendSphere - AWS Serverless Expense & Budget Management Infrastructure
+
+Globals:
+  Function:
+    Timeout: 10
+    MemorySize: 256
+    Runtime: nodejs20.x
+    Architectures:
+      - arm64
+    Tracing: Active
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref SpendSphereTable
+        SNS_ALERT_TOPIC_ARN: !Ref AlertsTopic
+        USER_POOL_ID: !Ref CognitoUserPool
+  Api:
+    Cors:
+      AllowMethods: "'GET,POST,PUT,PATCH,DELETE,OPTIONS'"
+      AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+      AllowOrigin: "'*'"
+    Auth:
+      DefaultAuthorizer: CognitoAuth
+      Authorizers:
+        CognitoAuth:
+          UserPoolArn: !GetAtt CognitoUserPool.Arn
+          Identity:
+            Header: Authorization
+
+Resources:
+  # ========================================================
+  # KMS KEY - Encryption at Rest
+  # ========================================================
+  SpendSphereKmsKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: KMS Master Key for SpendSphere DynamoDB & S3 Encryption
+      EnableKeyRotation: true
+      KeyPolicy:
+        Version: '2012-10-17'
+        Id: spend-sphere-key-policy
+        Statement:
+          - Sid: Enable IAM User Permissions
+            Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${AWS::AccountId}:root'
+            Action: 'kms:*'
+            Resource: '*'
+
+  SpendSphereKmsKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: alias/spendsphere-key
+      TargetKeyId: !Ref SpendSphereKmsKey
+
+  # ========================================================
+  # COGNITO - Authentication & Secure User Records
+  # ========================================================
+  CognitoUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: spendsphere-userpool
+      AutoVerifiedAttributes:
+        - email
+      UsernameAttributes:
+        - email
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+          RequireUppercase: true
+      Schema:
+        - Name: email
+          AttributeDataType: String
+          Mutable: false
+          Required: true
+        - Name: name
+          AttributeDataType: String
+          Mutable: true
+          Required: false
+
+  CognitoUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: spendsphere-web-client
+      UserPoolId: !Ref CognitoUserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+        - ALLOW_USER_PASSWORD_AUTH
+
+  # ========================================================
+  # DYNAMODB - Single Table Design (Encrypted with KMS)
+  # PK: userId (from Cognito JWT)
+  # SK: Entity prefix (EXPENSE#id, BUDGET#id, BILL#id, WISH#id, SCORE#month, SETTINGS#config)
+  # ========================================================
+  SpendSphereTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: spendsphere-data
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !Ref SpendSphereKmsKey
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+        - AttributeName: type
+          AttributeType: S
+        - AttributeName: date
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: TypeDateIndex
+          KeySchema:
+            - AttributeName: type
+              KeyType: HASH
+            - AttributeName: date
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # ========================================================
+  # SNS - Spending & Bill Alert Notifications
+  # ========================================================
+  AlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: spendsphere-budget-alerts
+      KmsMasterKeyId: !Ref SpendSphereKmsKeyAlias
+
+  # ========================================================
+  # API GATEWAY & LAMBDA HANDLERS (userId extracted from JWT)
+  # ========================================================
+  ExpensesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/expenses/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SpendSphereTable
+        - KMSEncryptDecryptPolicy:
+            KeyId: !Ref SpendSphereKmsKey
+      Events:
+        GetExpenses:
+          Type: Api
+          Properties:
+            Path: /expenses
+            Method: get
+        CreateExpense:
+          Type: Api
+          Properties:
+            Path: /expenses
+            Method: post
+        UpdateExpense:
+          Type: Api
+          Properties:
+            Path: /expenses/{id}
+            Method: put
+        DeleteExpense:
+          Type: Api
+          Properties:
+            Path: /expenses/{id}
+            Method: delete
+
+  BudgetsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/budgets/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SpendSphereTable
+        - KMSEncryptDecryptPolicy:
+            KeyId: !Ref SpendSphereKmsKey
+      Events:
+        GetBudgets:
+          Type: Api
+          Properties:
+            Path: /budgets
+            Method: get
+        SaveBudgets:
+          Type: Api
+          Properties:
+            Path: /budgets
+            Method: post
+
+  BillsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/bills/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SpendSphereTable
+        - KMSEncryptDecryptPolicy:
+            KeyId: !Ref SpendSphereKmsKey
+      Events:
+        GetBills:
+          Type: Api
+          Properties:
+            Path: /bills
+            Method: get
+        CreateBill:
+          Type: Api
+          Properties:
+            Path: /bills
+            Method: post
+        UpdateBill:
+          Type: Api
+          Properties:
+            Path: /bills/{id}
+            Method: put
+        DeleteBill:
+          Type: Api
+          Properties:
+            Path: /bills/{id}
+            Method: delete
+
+  WishlistFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/wishlist/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SpendSphereTable
+        - KMSEncryptDecryptPolicy:
+            KeyId: !Ref SpendSphereKmsKey
+      Events:
+        GetWishlist:
+          Type: Api
+          Properties:
+            Path: /wishlist
+            Method: get
+        CreateWishlistItem:
+          Type: Api
+          Properties:
+            Path: /wishlist
+            Method: post
+        UpdateWishlistItem:
+          Type: Api
+          Properties:
+            Path: /wishlist/{id}
+            Method: put
+        DeleteWishlistItem:
+          Type: Api
+          Properties:
+            Path: /wishlist/{id}
+            Method: delete
+
+  HealthScoreFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/health/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SpendSphereTable
+        - KMSEncryptDecryptPolicy:
+            KeyId: !Ref SpendSphereKmsKey
+      Events:
+        GetHealthScore:
+          Type: Api
+          Properties:
+            Path: /health-score
+            Method: get
+        SaveHealthScore:
+          Type: Api
+          Properties:
+            Path: /health-score
+            Method: post
+
+  SettingsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/settings/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SpendSphereTable
+        - KMSEncryptDecryptPolicy:
+            KeyId: !Ref SpendSphereKmsKey
+      Events:
+        GetSettings:
+          Type: Api
+          Properties:
+            Path: /settings
+            Method: get
+        SaveSettings:
+          Type: Api
+          Properties:
+            Path: /settings
+            Method: post
+
+  AlertsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/alerts/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SpendSphereTable
+        - KMSEncryptDecryptPolicy:
+            KeyId: !Ref SpendSphereKmsKey
+      Events:
+        GetAlerts:
+          Type: Api
+          Properties:
+            Path: /alerts
+            Method: get
+        DismissAlert:
+          Type: Api
+          Properties:
+            Path: /alerts/{id}/dismiss
+            Method: patch
+
+  # ========================================================
+  # EVENTBRIDGE SCHEDULED CRON - Daily Budget & Bill Reminder Checker
+  # ========================================================
+  DailyCheckerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/dailyChecker/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SpendSphereTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt AlertsTopic.TopicName
+        - KMSEncryptDecryptPolicy:
+            KeyId: !Ref SpendSphereKmsKey
+      Events:
+        DailySchedule:
+          Type: Schedule
+          Properties:
+            Schedule: cron(0 2 * * ? *) # Runs every day at 02:00 AM UTC
+            Description: Daily check for budget threshold breaches and upcoming bill due dates
+
+  # ========================================================
+  # S3 & CLOUDFRONT - Frontend Web Hosting
+  # ========================================================
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub 'spendsphere-frontend-${AWS::AccountId}-${AWS::Region}'
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: aws:kms
+              KMSMasterKeyId: !Ref SpendSphereKmsKey
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  CloudFrontOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: SpendSphereOAC
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  CloudFrontDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        Origins:
+          - Id: S3Origin
+            DomainName: !GetAtt FrontendBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt CloudFrontOriginAccessControl.Id
+            S3OriginConfig: {}
+        DefaultCacheBehavior:
+          TargetOriginId: S3Origin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+          CachedMethods:
+            - GET
+            - HEAD
+          ForwardedValues:
+            QueryString: false
+            Cookies:
+              Forward: none
+        CustomErrorResponses:
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+
+Outputs:
+  ApiUrl:
+    Description: SpendSphere API Gateway URL
+    Value: !Sub 'https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod'
+  CognitoUserPoolId:
+    Description: Cognito User Pool ID
+    Value: !Ref CognitoUserPool
+  CognitoClientId:
+    Description: Cognito App Client ID
+    Value: !Ref CognitoUserPoolClient
+  CloudFrontUrl:
+    Description: CloudFront Distribution URL (Frontend)
+    Value: !GetAtt CloudFrontDistribution.DomainName
+  S3BucketName:
+    Description: Frontend S3 Bucket Name
+    Value: !Ref FrontendBucket

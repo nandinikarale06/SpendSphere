@@ -1,0 +1,88 @@
+
+<svg width="1000" height="540" viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1000" height="540" rx="16" fill="#070B18" stroke="#1A274E" stroke-width="2"/>
+  <text x="50" y="45" fill="#F1F5F9" font-family="'Space Grotesk', sans-serif" font-size="20" font-weight="bold">SpendSphere Entity-Relationship &amp; NoSQL Single-Table Model</text>
+  <text x="50" y="70" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">DynamoDB Partition Key (USER#id) + Sort Key hierarchy ensuring strict per-user data isolation</text>
+
+  <!-- User Entity -->
+  <g transform="translate(50, 100)">
+    <rect width="260" height="150" rx="8" fill="#101B36" stroke="#7C5CFF" stroke-width="1.5"/>
+    <rect width="260" height="30" rx="8" fill="#1A274E"/>
+    <text x="130" y="20" fill="#22D3EE" font-family="Inter, sans-serif" font-size="12" font-weight="bold" text-anchor="middle">USER (Parent Aggregate)</text>
+    <text x="15" y="52" fill="#F1F5F9" font-family="'JetBrains Mono', monospace" font-size="10.5">PK: USER#&lt;userId&gt; (Partition)</text>
+    <text x="15" y="72" fill="#F1F5F9" font-family="'JetBrains Mono', monospace" font-size="10.5">SK: PROFILE#&lt;userId&gt;</text>
+    <text x="15" y="94" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">id: string · email: string</text>
+    <text x="15" y="112" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">name: string · currency: INR|USD</text>
+    <text x="15" y="130" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">createdAt: ISO8601 Timestamp</text>
+  </g>
+
+  <!-- Expense Entity -->
+  <g transform="translate(370, 100)">
+    <rect width="260" height="150" rx="8" fill="#101B36" stroke="#22D3EE" stroke-width="1.5"/>
+    <rect width="260" height="30" rx="8" fill="#1A274E"/>
+    <text x="130" y="20" fill="#22D3EE" font-family="Inter, sans-serif" font-size="12" font-weight="bold" text-anchor="middle">EXPENSE</text>
+    <text x="15" y="52" fill="#F1F5F9" font-family="'JetBrains Mono', monospace" font-size="10.5">PK: USER#&lt;userId&gt;</text>
+    <text x="15" y="72" fill="#F1F5F9" font-family="'JetBrains Mono', monospace" font-size="10.5">SK: EXP#&lt;date&gt;#&lt;id&gt;</text>
+    <text x="15" y="94" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">amount: number · category: Category</text>
+    <text x="15" y="112" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">date: YYYY-MM-DD · notes: string</text>
+    <text x="15" y="130" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">paymentMethod: UPI|Card|Cash</text>
+  </g>
+
+  <!-- Budget Entity -->
+  <g transform="translate(690, 100)">
+    <rect width="260" height="150" rx="8" fill="#101B36" stroke="#34D399" stroke-width="1.5"/>
+    <rect width="260" height="30" rx="8" fill="#1A274E"/>
+    <text x="130" y="20" fill="#34D399" font-family="Inter, sans-serif" font-size="12" font-weight="bold" text-anchor="middle">BUDGET</text>
+    <text x="15" y="52" fill="#F1F5F9" font-family="'JetBrains Mono', monospace" font-size="10.5">PK: USER#&lt;userId&gt;</text>
+    <text x="15" y="72" fill="#F1F5F9" font-family="'JetBrains Mono', monospace" font-size="10.5">SK: BUDGET#&lt;yyyy-MM&gt;</text>
+    <text x="15" y="94" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">month: YYYY-MM · totalLimit: num</text>
+    <text x="15" y="112" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">categoryLimits: Record&lt;Cat, num&gt;</text>
+    <text x="15" y="130" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">rolloverUnused: boolean</text>
+  </g>
+
+  <!-- Bill Entity -->
+  <g transform="translate(50, 310)">
+    <rect width="260" height="170" rx="8" fill="#101B36" stroke="#F472B6" stroke-width="1.5"/>
+    <rect width="260" height="30" rx="8" fill="#1A274E"/>
+    <text x="130" y="20" fill="#F472B6" font-family="Inter, sans-serif" font-size="12" font-weight="bold" text-anchor="middle">BILL (Scheduled Payment)</text>
+    <text x="15" y="52" fill="#F1F5F9" font-family="'JetBrains Mono', monospace" font-size="10.5">PK: USER#&lt;userId&gt;</text>
+    <text x="15" y="72" fill="#F1F5F9" font-family="'JetBrains Mono', monospace" font-size="10.5">SK: BILL#&lt;dueDate&gt;#&lt;id&gt;</text>
+    <text x="15" y="94" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">name: string · amount: number</text>
+    <text x="15" y="112" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">dueDate: YYYY-MM-DD · paid: bool</text>
+    <text x="15" y="130" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">recurrence: monthly|weekly|once</text>
+    <text x="15" y="148" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">reminderDays: number (1–7)</text>
+  </g>
+
+  <!-- Goal Entity -->
+  <g transform="translate(370, 310)">
+    <rect width="260" height="170" rx="8" fill="#101B36" stroke="#FBBF24" stroke-width="1.5"/>
+    <rect width="260" height="30" rx="8" fill="#1A274E"/>
+    <text x="130" y="20" fill="#FBBF24" font-family="Inter, sans-serif" font-size="12" font-weight="bold" text-anchor="middle">SAVINGS GOAL</text>
+    <text x="15" y="52" fill="#F1F5F9" font-family="'JetBrains Mono', monospace" font-size="10.5">PK: USER#&lt;userId&gt;</text>
+    <text x="15" y="72" fill="#F1F5F9" font-family="'JetBrains Mono', monospace" font-size="10.5">SK: GOAL#&lt;id&gt;</text>
+    <text x="15" y="94" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">name: string · targetAmount: num</text>
+    <text x="15" y="112" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">currentAmount: num · emoji: string</text>
+    <text x="15" y="130" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">color: hex · deadline?: string</text>
+    <text x="15" y="148" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">completedAt?: ISO8601 Timestamp</text>
+  </g>
+
+  <!-- Wishlist Entity -->
+  <g transform="translate(690, 310)">
+    <rect width="260" height="170" rx="8" fill="#101B36" stroke="#38BDF8" stroke-width="1.5"/>
+    <rect width="260" height="30" rx="8" fill="#1A274E"/>
+    <text x="130" y="20" fill="#38BDF8" font-family="Inter, sans-serif" font-size="12" font-weight="bold" text-anchor="middle">WISHLIST ITEM (Cooldown)</text>
+    <text x="15" y="52" fill="#F1F5F9" font-family="'JetBrains Mono', monospace" font-size="10.5">PK: USER#&lt;userId&gt;</text>
+    <text x="15" y="72" fill="#F1F5F9" font-family="'JetBrains Mono', monospace" font-size="10.5">SK: WISH#&lt;id&gt;</text>
+    <text x="15" y="94" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">name: string · amount: number</text>
+    <text x="15" y="112" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">cooldownHours: 24 | 48 | 72</text>
+    <text x="15" y="130" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">cooldownExpiresAt: Unix ms</text>
+    <text x="15" y="148" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10">status: waiting|purchased|removed</text>
+  </g>
+
+  <!-- 1-to-Many Connectors -->
+  <line x1="310" y1="175" x2="370" y2="175" stroke="#7C5CFF" stroke-width="1.5" stroke-dasharray="3"/>
+  <line x1="630" y1="175" x2="690" y2="175" stroke="#7C5CFF" stroke-width="1.5" stroke-dasharray="3"/>
+  <line x1="180" y1="250" x2="180" y2="310" stroke="#7C5CFF" stroke-width="1.5" stroke-dasharray="3"/>
+  <line x1="280" y1="250" x2="390" y2="310" stroke="#7C5CFF" stroke-width="1.5" stroke-dasharray="3"/>
+  <line x1="300" y1="230" x2="710" y2="310" stroke="#7C5CFF" stroke-width="1.5" stroke-dasharray="3"/>
+</svg>

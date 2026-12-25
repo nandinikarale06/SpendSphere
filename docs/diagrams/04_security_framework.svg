@@ -1,0 +1,79 @@
+
+<svg width="1000" height="480" viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1000" height="480" rx="16" fill="#070B18" stroke="#1A274E" stroke-width="2"/>
+  <text x="50" y="45" fill="#F1F5F9" font-family="'Space Grotesk', sans-serif" font-size="20" font-weight="bold">SpendSphere Defense-in-Depth Security Framework</text>
+  <text x="50" y="70" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">Multi-layered confidentiality, per-user data tenancy isolation, and cryptographic integrity</text>
+
+  <!-- Layer 1 -->
+  <g transform="translate(50, 105)">
+    <rect width="165" height="320" rx="10" fill="#101B36" stroke="#22D3EE" stroke-width="1.5"/>
+    <text x="82" y="30" fill="#22D3EE" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">1. Client Shield</text>
+    <text x="14" y="60" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">DOMPurify Sanitization</text>
+    <text x="14" y="76" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">Prevents stored &amp; reflected XSS attacks in expense notes</text>
+
+    <text x="14" y="115" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">Strict Input Typing</text>
+    <text x="14" y="131" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">TypeScript strict compile time verification</text>
+
+    <text x="14" y="170" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">CORS &amp; Origin Pinning</text>
+    <text x="14" y="186" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">Strict HTTP Access-Control-Allow-Origin headers</text>
+
+    <text x="14" y="230" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">No Sensitive Leaks</text>
+    <text x="14" y="246" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">Passwords &amp; raw keys never logged or stored in cleartext</text>
+  </g>
+
+  <!-- Layer 2 -->
+  <g transform="translate(235, 105)">
+    <rect width="165" height="320" rx="10" fill="#101B36" stroke="#7C5CFF" stroke-width="1.5"/>
+    <text x="82" y="30" fill="#7C5CFF" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">2. Transport Security</text>
+    <text x="14" y="60" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">TLS 1.3 / HTTPS Only</text>
+    <text x="14" y="76" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">End-to-end encrypted packet transit via CloudFront</text>
+
+    <text x="14" y="115" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">HSTS Enforcement</text>
+    <text x="14" y="131" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">Strict-Transport-Security prevents downgrade attacks</text>
+
+    <text x="14" y="170" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">Bearer Auth Headers</text>
+    <text x="14" y="186" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">Authorization: Bearer &lt;id_token&gt; header injection</text>
+  </g>
+
+  <!-- Layer 3 -->
+  <g transform="translate(420, 105)">
+    <rect width="165" height="320" rx="10" fill="#101B36" stroke="#FBBF24" stroke-width="1.5"/>
+    <text x="82" y="30" fill="#FBBF24" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">3. Identity &amp; Token</text>
+    <text x="14" y="60" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">AWS Cognito Auth</text>
+    <text x="14" y="76" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">Secure JWT signature validation (RS256)</text>
+
+    <text x="14" y="115" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">Claims Verification</text>
+    <text x="14" y="131" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">Extracts sub (UUID) directly from verified claims</text>
+
+    <text x="14" y="170" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">Token Expiration</text>
+    <text x="14" y="186" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">60-minute short-lived access tokens + refresh flow</text>
+  </g>
+
+  <!-- Layer 4 -->
+  <g transform="translate(605, 105)">
+    <rect width="165" height="320" rx="10" fill="#101B36" stroke="#34D399" stroke-width="1.5"/>
+    <text x="82" y="30" fill="#34D399" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">4. Tenant Isolation</text>
+    <text x="14" y="60" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">Zero Cross-Tenant Leak</text>
+    <text x="14" y="76" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">All DB queries hardcoded with PK = USER#userId</text>
+
+    <text x="14" y="125" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">No Global Scans</text>
+    <text x="14" y="141" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">Users can only query within their partition boundary</text>
+
+    <text x="14" y="180" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">IAM Least Privilege</text>
+    <text x="14" y="196" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">Lambda execution role restricted strictly to app table</text>
+  </g>
+
+  <!-- Layer 5 -->
+  <g transform="translate(790, 105)">
+    <rect width="160" height="320" rx="10" fill="#101B36" stroke="#F472B6" stroke-width="1.5"/>
+    <text x="80" y="30" fill="#F472B6" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">5. At-Rest Encryption</text>
+    <text x="14" y="60" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">AWS KMS Integration</text>
+    <text x="14" y="76" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">FIPS 140-2 validated hardware key management</text>
+
+    <text x="14" y="125" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">AES-256 DynamoDB</text>
+    <text x="14" y="141" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">Every financial record, budget limit &amp; bill encrypted</text>
+
+    <text x="14" y="180" fill="#F1F5F9" font-family="Inter, sans-serif" font-size="10.5" font-weight="bold">Audit Logging</text>
+    <text x="14" y="196" fill="#94A3B8" font-family="Inter, sans-serif" font-size="9.5">AWS CloudTrail logs all key access &amp; decryption events</text>
+  </g>
+</svg>
